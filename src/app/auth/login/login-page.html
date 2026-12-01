@@ -1,0 +1,39 @@
+<div class="login-container">
+  <h2>Entrar na sua conta</h2>
+
+  <form [formGroup]="form" (ngSubmit)="entrar()">
+    <div class="campo">
+      <label for="username">Usuário</label>
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        placeholder="Digite seu usuário"
+      />
+      @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+        <span class="erro-campo">Informe seu usuário.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="password">Senha</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Digite sua senha"
+      />
+      @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+        <span class="erro-campo">Informe sua senha.</span>
+      }
+    </div>
+
+    @if (mensagemErro()) {
+      <p class="mensagem-erro">{{ mensagemErro() }}</p>
+    }
+
+    <button type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</div>

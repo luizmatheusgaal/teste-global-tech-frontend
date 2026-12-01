@@ -1,0 +1,100 @@
+<div class="container">
+  <h1>Cadastro de Pessoa</h1>
+
+  <form [formGroup]="form">
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input id="nome" type="text" formControlName="nome" />
+    </div>
+
+    <div class="campo">
+      <label for="data_nasc">Data de Nascimento</label>
+      <input id="data_nasc" type="date" formControlName="data_nasc" />
+    </div>
+
+    <div class="campo">
+      <label for="cpf">CPF (somente números)</label>
+      <input id="cpf" type="text" maxlength="11" formControlName="cpf" />
+    </div>
+
+    <div class="campo">
+      <label for="sexo">Sexo</label>
+      <select id="sexo" formControlName="sexo">
+        <option value="M">Masculino</option>
+        <option value="F">Feminino</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="altura">Altura (m)</label>
+      <input id="altura" type="number" step="0.01" max="3" formControlName="altura" />
+    </div>
+
+    <div class="campo">
+      <label for="peso">Peso (kg)</label>
+      <input id="peso" type="number" step="0.1" max="500" formControlName="peso" />
+    </div>
+
+    <div class="botoes">
+      <button type="button" [disabled]="carregando()" (click)="incluir()">Incluir</button>
+      <button type="button" [disabled]="!selecionada() || carregando()" (click)="alterar()">Alterar</button>
+      <button type="button" [disabled]="!selecionada() || carregando()" (click)="excluir()">Excluir</button>
+      <button type="button" (click)="pesquisar()">Pesquisar</button>
+      <button type="button" class="destaque" [disabled]="!selecionada() || carregando()" (click)="calcularPesoIdeal()">Peso Ideal</button>
+      <button type="button" class="secundario" (click)="limpar()">Limpar</button>
+    </div>
+  </form>
+
+  @if (mensagem()) {
+    <div class="mensagem" [class.erro]="erro()">
+      <p>{{ mensagem() }}</p>
+      @if (errosValidacao().length > 0) {
+        <ul class="lista-erros">
+          @for (item of errosValidacao(); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (resultados().length > 0) {
+    <h2>Resultado da pesquisa</h2>
+    <p class="dica">Clique em uma pessoa para selecionar.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Data Nasc.</th>
+          <th>CPF</th>
+          <th>Sexo</th>
+          <th>Altura</th>
+          <th>Peso</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of resultados(); track p.id) {
+          <tr (click)="selecionar(p)" [class.selecionada]="selecionada()?.id === p.id">
+            <td>{{ p.nome }}</td>
+            <td>{{ p.data_nasc }}</td>
+            <td>{{ p.cpf }}</td>
+            <td>{{ p.sexo }}</td>
+            <td>{{ p.altura }}</td>
+            <td>{{ p.peso }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (pesoIdeal() !== null) {
+    <div class="fundo-popup">
+      <div class="popup">
+        <h3>Peso Ideal</h3>
+        <p>O peso ideal de <strong>{{ selecionada()?.nome }}</strong> é:</p>
+        <p class="valor">{{ pesoIdeal()!.toFixed(2) }} kg</p>
+        <button type="button" (click)="fecharPopup()">Fechar</button>
+      </div>
+    </div>
+  }
+</div>
